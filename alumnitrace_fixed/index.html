@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>AlumniTrace — Sistem Pelacakan Alumni</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- ════════════════ AUTH ════════════════ -->
+    <div id="authWrap">
+      <div class="auth-card">
+        <div class="auth-brand">
+          <div class="logo">🎓</div>
+          <h1>AlumniTrace</h1>
+          <p>Sistem Informasi & Pelacakan Alumni</p>
+        </div>
+        <div class="tab-row">
+          <button class="tab-btn on" id="tLogin" onclick="switchTab('login')">
+            Masuk
+          </button>
+          <button class="tab-btn" id="tReg" onclick="switchTab('reg')">
+            Daftar
+          </button>
+        </div>
+
+        <!-- Login -->
+        <div id="fLogin">
+          <div class="fg">
+            <label>Email</label
+            ><input
+              id="lEmail"
+              type="email"
+              placeholder="email@kampus.ac.id"
+              autocomplete="email"
+            />
+          </div>
+          <div class="fg">
+            <label>Password</label
+            ><input
+              id="lPass"
+              type="password"
+              placeholder="••••••••"
+              autocomplete="current-password"
+            />
+          </div>
+          <button class="btn-auth" id="lBtn" onclick="doLogin()">
+            Masuk ke Dashboard
+          </button>
+          <div class="auth-err" id="lErr"></div>
+        </div>
+
+        <!-- Register -->
+        <div id="fReg" style="display: none">
+          <div class="fg">
+            <label>Email</label
+            ><input id="rEmail" type="email" placeholder="email@kampus.ac.id" />
+          </div>
+          <div class="fg">
+            <label>Password (min. 6 karakter)</label
+            ><input id="rPass" type="password" placeholder="••••••••" />
+          </div>
+          <button class="btn-auth" id="rBtn" onclick="doRegister()">
+            Buat Akun
+          </button>
+          <div class="auth-err" id="rErr"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════ APP ════════════════ -->
+    <div id="appWrap" style="display: none">
+      <nav class="navbar">
+        <div class="nav-brand">
+          <div class="nav-logo">🎓</div>
+          AlumniTrace
+        </div>
+        <div class="nav-right">
+          <span class="nav-user" id="navUser">—</span>
+          <button class="nav-out" onclick="doLogout()">
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"
+              />
+            </svg>
+            Logout
+          </button>
+        </div>
+      </nav>
+
+      <div class="main">
+        <!-- Hero -->
+        <div class="hero">
+          <div class="hero-left">
+            <h2>📊 Dashboard Pelacakan Alumni</h2>
+            <p>
+              Cari, temukan, dan perbarui data alumni secara real-time dari
+              Supabase
+            </p>
+          </div>
+          <div class="hero-stats">
+            <div class="hstat">
+              <div class="hstat-val" id="sTotal">—</div>
+              <div class="hstat-lbl">Total Data</div>
+            </div>
+            <div class="hstat">
+              <div class="hstat-val" id="sFiltered">—</div>
+              <div class="hstat-lbl">Hasil Filter</div>
+            </div>
+            <div class="hstat">
+              <div class="hstat-val" id="sPage">—</div>
+              <div class="hstat-lbl">Halaman</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tambah Data -->
+        <div class="panel">
+          <div class="phead">
+            <div class="ptitle">➕ Tambah Data Alumni Baru</div>
+            <button
+              class="btn-sm btn-edit-sm"
+              onclick="toggleAddForm()"
+              id="toggleAddBtn"
+            >
+              Tampilkan Form
+            </button>
+          </div>
+          <div class="pbody" id="addFormWrap" style="display: none">
+            <div class="add-grid">
+              <div class="fg2">
+                <label>Nama Lulusan *</label
+                ><input id="aNama" placeholder="Budi Santoso" />
+              </div>
+              <div class="fg2">
+                <label>NIM *</label><input id="aNim" placeholder="2018001234" />
+              </div>
+              <div class="fg2">
+                <label>Tahun Masuk</label
+                ><input
+                  id="aTahun"
+                  type="number"
+                  placeholder="2018"
+                  min="1980"
+                  max="2030"
+                />
+              </div>
+              <div class="fg2">
+                <label>Tanggal Lulus</label><input id="aTglLulus" type="date" />
+              </div>
+              <div class="fg2">
+                <label>Fakultas</label
+                ><input id="aFakultas" placeholder="Fakultas Teknik" />
+              </div>
+              <div class="fg2">
+                <label>Program Studi</label
+                ><input id="aProdi" placeholder="Teknik Informatika" />
+              </div>
+              <div class="fg2">
+                <label>Status</label>
+                <select id="aStatus">
+                  <option value="">— Pilih Status —</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Lulus">Lulus</option>
+                  <option value="Cuti">Cuti</option>
+                  <option value="Drop Out">Drop Out</option>
+                </select>
+              </div>
+              <div class="fg2" style="display: flex; align-items: flex-end">
+                <button class="btn-add" onclick="addAlumni()">
+                  ＋ Simpan Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Data -->
+        <div class="panel">
+          <div class="phead">
+            <div class="ptitle">📋 Data Pelacakan Alumni</div>
+            <button class="btn-refresh" onclick="reloadData()">
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+              >
+                <path d="M23 4v6h-6M1 20v-6h6" />
+                <path
+                  d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"
+                />
+              </svg>
+              Refresh
+            </button>
+          </div>
+
+          <!-- Progress -->
+          <div class="prog-bar-wrap" id="progWrap">
+            <div class="prog-track">
+              <div class="prog-fill" id="progFill"></div>
+            </div>
+            <div class="prog-txt" id="progTxt">Memuat data...</div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="toolbar">
+            <div class="srch">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+              </svg>
+              <input
+                id="srchInput"
+                placeholder="Cari nama, NIM, fakultas, prodi, status..."
+                oninput="onSearch()"
+              />
+            </div>
+            <select class="sel" id="selTahun" onchange="onFilter()">
+              <option value="">Semua Tahun Masuk</option>
+            </select>
+            <select class="sel" id="selFakultas" onchange="onFilter()">
+              <option value="">Semua Fakultas</option>
+            </select>
+            <select class="sel" id="selStatus" onchange="onFilter()">
+              <option value="">Semua Status</option>
+            </select>
+          </div>
+
+          <!-- Table -->
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 48px">#</th>
+                  <th
+                    class="sort"
+                    onclick="doSort('Nama_Lulusan')"
+                    id="th-Nama_Lulusan"
+                  >
+                    Nama Lulusan
+                  </th>
+                  <th class="sort" onclick="doSort('NIM')" id="th-NIM">NIM</th>
+                  <th
+                    class="sort"
+                    onclick="doSort('Fakultas')"
+                    id="th-Fakultas"
+                  >
+                    Fakultas
+                  </th>
+                  <th
+                    class="sort"
+                    onclick="doSort('Program_Studi')"
+                    id="th-Program_Studi"
+                  >
+                    Program Studi
+                  </th>
+                  <th
+                    class="sort"
+                    onclick="doSort('Tahun_Masuk')"
+                    id="th-Tahun_Masuk"
+                  >
+                    Thn Masuk
+                  </th>
+                  <th
+                    class="sort"
+                    onclick="doSort('Tanggal_Lulus')"
+                    id="th-Tanggal_Lulus"
+                  >
+                    Tgl Lulus
+                  </th>
+                  <th class="sort" onclick="doSort('Status')" id="th-Status">
+                    Status
+                  </th>
+                  <th style="text-align: center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tBody">
+                <tr class="tr-loading">
+                  <td colspan="9">
+                    <span class="spin"></span> Menghubungkan ke Supabase...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="paginator">
+            <div class="pag-info" id="pagInfo">—</div>
+            <div
+              style="
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                flex-wrap: wrap;
+              "
+            >
+              <div class="pag-jump">
+                Hal
+                <input
+                  id="jumpInput"
+                  type="number"
+                  min="1"
+                  onkeydown="if (event.key === 'Enter') doJump();"
+                />
+                <button
+                  class="btn-sm btn-edit-sm"
+                  style="padding: 5px 10px"
+                  onclick="doJump()"
+                >
+                  Go
+                </button>
+              </div>
+              <div class="pag-btns" id="pagBtns"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- /main -->
+    </div>
+    <!-- /appWrap -->
+
+    <!-- ════════════════ EDIT MODAL ════════════════ -->
+    <div class="overlay" id="editOverlay">
+      <div class="modal">
+        <h3>✏️ Edit Data Alumni</h3>
+        <input type="hidden" id="eId" />
+        <div class="modal-grid">
+          <div class="mfg full">
+            <label>Nama Lulusan</label><input id="eNama" />
+          </div>
+          <div class="mfg"><label>NIM</label><input id="eNim" /></div>
+          <div class="mfg">
+            <label>Tahun Masuk</label><input id="eTahun" type="number" />
+          </div>
+          <div class="mfg">
+            <label>Tanggal Lulus</label><input id="eTglLulus" type="date" />
+          </div>
+          <div class="mfg">
+            <label>Status</label>
+            <select id="eStatus">
+              <option value="">— Pilih Status —</option>
+              <option value="Aktif">Aktif</option>
+              <option value="Lulus">Lulus</option>
+              <option value="Cuti">Cuti</option>
+              <option value="Drop Out">Drop Out</option>
+            </select>
+          </div>
+          <div class="mfg full">
+            <label>Fakultas</label><input id="eFakultas" />
+          </div>
+          <div class="mfg full">
+            <label>Program Studi</label><input id="eProdi" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-cancel" onclick="closeEdit()">Batal</button>
+          <button class="btn-save" onclick="saveEdit()">
+            💾 Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toastEl"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
